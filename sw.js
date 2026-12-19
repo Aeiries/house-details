@@ -1,4 +1,4 @@
-const CACHE = "house-details-v1";
+const CACHE = "house-details-v2";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (event) => {
