@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>House Details</title>
+<style>
+  :root{
+    --bg:#eef3fa;
+    --surface:#ffffff;
+    --surface-2:#f3f7fd;
+    --ink:#14213a;
+    --ink-2:#4b5b76;
+    --ink-3:#71809c;
+    --line:#d7e1f0;
+    --blue:#1d63d8;
+    --blue-dark:#174fae;
+    --blue-soft:#e3edfd;
+    --blue-ink:#123a7d;
+    --danger:#c62f3b;
+    --danger-soft:#fdecec;
+    --ok:#157347;
+    --ok-soft:#e6f4ec;
+    --radius:14px;
+    --shadow:0 1px 3px rgba(20,45,95,.10),0 4px 14px rgba(20,45,95,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1424;
+      --surface:#152238;
+      --surface-2:#1a2a47;
+      --ink:#eaf1fd;
+      --ink-2:#aebdd6;
+      --ink-3:#8494b3;
+      --line:#2a3d61;
+      --blue:#4d8bf5;
+      --blue-dark:#6ba1f7;
+      --blue-soft:#1d335c;
+      --blue-ink:#cfe1ff;
+      --danger:#ff7a84;
+      --danger-soft:#3d1e26;
+      --ok:#5fce96;
+      --ok-soft:#173528;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
+
+  /* ---------- Tab navigation ---------- */
+  .tabbar{
+    position:sticky;top:0;z-index:20;
+    background:var(--blue);
+    padding:10px 10px calc(10px + 2px);
+    box-shadow:0 2px 10px rgba(10,35,80,.25);
+  }
+  @media (prefers-color-scheme: dark){.tabbar{background:#12294f}}
+  .tabbar-inner{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px}
+  .tab-btn{
+    flex:1 1 auto;
+    min-height:40px;
+    padding:8px 10px;
+    border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.10);
+    color:#fff;
+    border-radius:999px;
+    font-size:.86rem;font-weight:600;
+    cursor:pointer;white-space:nowrap;
+  }
+  .tab-btn[aria-selected="true"]{background:#fff;color:var(--blue-dark);border-color:#fff}
+  @media (prefers-color-scheme: dark){.tab-btn[aria-selected="true"]{color:#0e2247}}
+
+  main{padding-top:16px}
+  .panel{display:none}
+  .panel.active{display:block}
+  .panel-head{margin:2px 2px 12px}
+  .panel-head h2{font-size:1.3rem;margin:0 0 4px;letter-spacing:-.01em}
+  .panel-head p{margin:0;color:var(--ink-2);font-size:.92rem;line-height:1.45}
+
+  /* ---------- Cards & forms ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card h3{margin:0 0 10px;font-size:1.02rem}
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-size:.8rem;font-weight:700;color:var(--ink-2);margin-bottom:5px;text-transform:none;letter-spacing:.01em}
+  input[type="text"],input[type="number"],input[type="date"],input[type="tel"],select,textarea{
+    width:100%;
+    padding:10px 11px;
+    font:inherit;font-size:.95rem;
+    color:var(--ink);
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    min-height:44px;
+  }
+  textarea{min-height:76px;resize:vertical;line-height:1.45}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media (max-width:380px){.grid2{grid-template-columns:1fr}}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:44px;padding:10px 16px;
+    border-radius:10px;border:1.5px solid transparent;
+    font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;
+    background:var(--blue);color:#fff;
+  }
+  .btn:active{background:var(--blue-dark)}
+  .btn.secondary{background:var(--surface);color:var(--blue);border-color:var(--blue)}
+  .btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line)}
+  .btn.danger{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+  .btn.small{min-height:38px;padding:7px 12px;font-size:.85rem}
+  .btn svg{width:16px;height:16px;flex:none}
+
+  /* ---------- List items ---------- */
+  .item{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:14px 16px;
+    margin-bottom:10px;
+  }
+  .item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .item-title{font-weight:700;font-size:1rem;line-height:1.3;word-break:break-word}
+  .item-sub{color:var(--ink-2);font-size:.88rem;margin-top:2px;word-break:break-word}
+  .item-actions{display:flex;gap:6px;flex:none}
+  .icon-btn{
+    width:40px;height:40px;min-height:40px;
+    display:inline-flex;align-items:center;justify-content:center;
+    border-radius:9px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink-2);cursor:pointer;padding:0;
+  }
+  .icon-btn svg{width:17px;height:17px}
+  .icon-btn.del{color:var(--danger)}
+  .detail-grid{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
+  @media (max-width:380px){.detail-grid{grid-template-columns:1fr}}
+  .detail .k{font-size:.72rem;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+  .detail .v{font-size:.92rem;margin-top:1px;word-break:break-word;white-space:pre-wrap}
+  .item-notes{margin-top:10px;font-size:.9rem;color:var(--ink-2);line-height:1.5;white-space:pre-wrap;word-break:break-word;border-top:1px dashed var(--line);padding-top:9px}
+  .doc-file{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .doc-file-name{font-size:.86rem;color:var(--ink-2);word-break:break-all;flex:1 1 130px;display:flex;gap:6px;align-items:center}
+  .doc-file-name svg{width:15px;height:15px;flex:none}
+  .doc-file .btn svg{width:15px;height:15px}
+
+  .empty{
+    border:1.5px dashed var(--line);
+    border-radius:var(--radius);
+    padding:26px 18px;text-align:center;
+    color:var(--ink-2);background:var(--surface-2);
+    margin-bottom:12px;
+  }
+  .empty strong{display:block;color:var(--ink);font-size:.98rem;margin-bottom:4px}
+  .empty p{margin:0;font-size:.88rem;line-height:1.5}
+
+  .add-bar{display:flex;margin-bottom:12px}
+  .add-bar .btn{flex:1}
+
+  /* ---------- Overview summary ---------- */
+  .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  @media (max-width:380px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 8px;text-align:center}
+  .stat .n{font-size:1.35rem;font-weight:800;color:var(--blue);line-height:1.1}
+  .stat .t{font-size:.74rem;font-weight:700;color:var(--ink-2);margin-top:3px}
+
+  .view-rows .row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .view-rows .row:last-child{border-bottom:none}
+  .view-rows .k{color:var(--ink-2);font-size:.88rem;flex:none}
+  .view-rows .v{font-weight:600;font-size:.92rem;text-align:right;word-break:break-word;white-space:pre-wrap}
+  .view-rows .v.blank{color:var(--ink-3);font-weight:400}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(8,18,38,.55);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .overlay.open{display:flex}
+  .sheet{
+    background:var(--surface);color:var(--ink);
+    width:100%;max-width:720px;max-height:92vh;overflow-y:auto;
+    border-radius:18px 18px 0 0;
+    padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  @media (min-width:640px){.overlay{align-items:center}.sheet{border-radius:18px}}
+  .sheet h3{margin:0 0 14px;font-size:1.1rem;padding-right:44px}
+  .sheet-close{position:absolute}
+  .sheet-wrap{position:relative}
+  .x-btn{
+    position:absolute;top:14px;right:14px;
+    width:40px;height:40px;min-height:40px;border-radius:50%;
+    border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);
+    font-size:1.05rem;cursor:pointer;line-height:1;
+  }
+  .confirm-text{font-size:.95rem;line-height:1.55;color:var(--ink-2);margin:0 0 6px}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--blue-dark);color:#fff;
+    padding:11px 18px;border-radius:999px;font-size:.9rem;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;
+    max-width:92vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.error{background:var(--danger);color:#fff}
+  @media (prefers-color-scheme: dark){.toast{background:#2c5cb8}.toast.error{background:#8e2430}}
+
+  .file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .hint{font-size:.85rem;color:var(--ink-2);line-height:1.55;margin:8px 0 0}
+  .hint code{background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.8rem}
+  @media print{.tabbar,.btn,.btn-row,.add-bar,.item-actions{display:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="tabbar" aria-label="House sections">
+  <div class="tabbar-inner" role="tablist">
+    <button class="tab-btn" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button class="tab-btn" role="tab" data-tab="mortgage" aria-selected="false">Mortgage</button>
+    <button class="tab-btn" role="tab" data-tab="utilities" aria-selected="false">Utilities</button>
+    <button class="tab-btn" role="tab" data-tab="rooms" aria-selected="false">Rooms</button>
+    <button class="tab-btn" role="tab" data-tab="appliances" aria-selected="false">Appliances</button>
+    <button class="tab-btn" role="tab" data-tab="maintenance" aria-selected="false">Maintenance</button>
+    <button class="tab-btn" role="tab" data-tab="notes" aria-selected="false">Notes</button>
+    <button class="tab-btn" role="tab" data-tab="documents" aria-selected="false">Documents</button>
+    <button class="tab-btn" role="tab" data-tab="backup" aria-selected="false">Backup &amp; Import</button>
+  </div>
+</nav>
+
+<div class="wrap">
+<main>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="panel active" id="panel-overview" role="tabpanel">
+    <div class="panel-head">
+      <h2>Overview</h2>
+      <p>The basics about the house itself — address, size, and layout.</p>
+    </div>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="card">
+      <h3>House details</h3>
+      <div id="overviewView" class="view-rows"></div>
+      <form id="overviewForm" hidden>
+        <div class="field"><label for="ov-address">Address</label><textarea id="ov-address" rows="2" autocomplete="street-address"></textarea></div>
+        <div class="grid2">
+          <div class="field"><label for="ov-yearBuilt">Year built</label><input type="text" inputmode="numeric" id="ov-yearBuilt"></div>
+          <div class="field"><label for="ov-sqFt">Square feet</label><input type="text" inputmode="numeric" id="ov-sqFt"></div>
+          <div class="field"><label for="ov-bedrooms">Bedrooms</label><input type="text" inputmode="numeric" id="ov-bedrooms"></div>
+          <div class="field"><label for="ov-bathrooms">Bathrooms</label><input type="text" id="ov-bathrooms"></div>
+          <div class="field"><label for="ov-lotSize">Lot size</label><input type="text" id="ov-lotSize"></div>
+          <div class="field"><label for="ov-propertyType">Property type</label><input type="text" id="ov-propertyType" placeholder="Single-family, condo…"></div>
+        </div>
+        <div class="field"><label for="ov-notes">Notes</label><textarea id="ov-notes" rows="3"></textarea></div>
+      </form>
+      <div class="btn-row">
+        <button class="btn" id="ovEditBtn" type="button">Edit details</button>
+        <button class="btn" id="ovSaveBtn" type="button" hidden>Save</button>
+        <button class="btn ghost" id="ovCancelBtn" type="button" hidden>Cancel</button>
+        <button class="btn danger" id="ovClearBtn" type="button">Clear</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Backup &amp; import</h3>
+      <p class="hint" style="margin-top:0">Have a backup file for this app? Import it here to fill everything in. You can also download a backup of what's saved on this device.</p>
+      <div class="btn-row">
+        <button class="btn" id="ovImportBtn" type="button">Import a backup…</button>
+        <button class="btn secondary" id="ovExportBtn" type="button">Download backup</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MORTGAGE & INSURANCE ============ -->
+  <section class="panel" id="panel-mortgage" role="tabpanel">
+    <div class="panel-head">
+      <h2>Mortgage &amp; Insurance</h2>
+      <p>Loan details on top, then every insurance policy for the house.</p>
+    </div>
+    <div class="card">
+      <h3>Mortgage</h3>
+      <div id="mortgageView" class="view-rows"></div>
+      <form id="mortgageForm" hidden>
+        <div class="grid2">
+          <div class="field"><label for="mg-servicer">Servicer</label><input type="text" id="mg-servicer" placeholder="Who you make payments to"></div>
+          <div class="field"><label for="mg-originator">Originator</label><input type="text" id="mg-originator" placeholder="Lender the loan started with"></div>
+          <div class="field"><label for="mg-monthlyPayment">Monthly payment</label><input type="text" inputmode="decimal" id="mg-monthlyPayment" placeholder="$"></div>
+          <div class="field"><label for="mg-dueDay">Due day</label><input type="text" id="mg-dueDay" placeholder="e.g. 1st, 30th"></div>
+          <div class="field"><label for="mg-accountEnding">Account ending</label><input type="text" id="mg-accountEnding" placeholder="Last 4 digits"></div>
+          <div class="field"><label for="mg-balance">Balance</label><input type="text" inputmode="decimal" id="mg-balance" placeholder="$"></div>
+          <div class="field"><label for="mg-interestRate">Interest rate</label><input type="text" inputmode="decimal" id="mg-interestRate" placeholder="%"></div>
+          <div class="field"><label for="mg-paymentAccount">Payment account</label><input type="text" id="mg-paymentAccount" placeholder="Bank / account payments draft from"></div>
+          <div class="field"><label for="mg-loanType">Loan type</label><input type="text" id="mg-loanType" placeholder="Fixed, VA, FHA…"></div>
+          <div class="field"><label for="mg-term">Term</label><input type="text" id="mg-term" placeholder="e.g. 30 years"></div>
+        </div>
+        <div class="field"><label for="mg-notes">Notes</label><textarea id="mg-notes" rows="3"></textarea></div>
+      </form>
+      <div class="btn-row">
+        <button class="btn" id="mgEditBtn" type="button">Edit mortgage</button>
+        <button class="btn" id="mgSaveBtn" type="button" hidden>Save</button>
+        <button class="btn ghost" id="mgCancelBtn" type="button" hidden>Cancel</button>
+        <button class="btn danger" id="mgClearBtn" type="button">Clear</button>
+      </div>
+    </div>
+
+    <div class="panel-head" style="margin-top:20px">
+      <h2 style="font-size:1.1rem">Insurance policies</h2>
+    </div>
+    <div class="add-bar"><button class="btn" type="button" data-add="insurance">+ Add policy</button></div>
+    <div id="insuranceList"></div>
+  </section>
+
+  <!-- ============ UTILITIES ============ -->
+  <section class="panel" id="panel-utilities" role="tabpanel">
+    <div class="panel-head">
+      <h2>Utilities &amp; Services</h2>
+      <p>Electric, water, gas, internet, security — every recurring house bill in one place.</p>
+    </div>
+    <div class="add-bar"><button class="btn" type="button" data-add="utilitiesAndServices">+ Add utility or service</button></div>
+    <div id="utilitiesList"></div>
+  </section>
+
+  <!-- ============ ROOMS ============ -->
+  <section class="panel" id="panel-rooms" role="tabpanel">
+    <div class="panel-head">
+      <h2>Rooms &amp; Paint</h2>
+      <p>What color is on which wall, and which paint it was — so a touch-up never means guessing.</p>
+    </div>
+    <div class="add-bar"><button class="btn" type="button" data-add="rooms">+ Add room</button></div>
+    <div id="roomsList"></div>
+  </section>
+
+  <!-- ============ APPLIANCES ============ -->
+  <section class="panel" id="panel-appliances" role="tabpanel">
+    <div class="panel-head">
+      <h2>Appliances &amp; Systems</h2>
+      <p>HVAC, water heater, appliances — brand, model, and when each one went in.</p>
+    </div>
+    <div class="add-bar"><button class="btn" type="button" data-add="appliancesAndSystems">+ Add appliance or system</button></div>
+    <div id="appliancesList"></div>
+  </section>
+
+  <!-- ============ MAINTENANCE ============ -->
+  <section class="panel" id="panel-maintenance" role="tabpanel">
+    <div class="panel-head">
+      <h2>Maintenance Log</h2>
+      <p>Repairs and upkeep, newest first — what was done, when, and what it cost.</p>
+    </div>
+    <div class="add-bar"><button class="btn" type="button" data-add="maintenanceLog">+ Add log entry</button></div>
+    <div id="maintenanceList"></div>
+  </section>
+
+  <!-- ============ NOTES ============ -->
+  <section class="panel" id="panel-notes" role="tabpanel">
+    <div class="panel-head">
+      <h2>Notes</h2>
+      <p>Anything else worth keeping about the house — gate codes, shutoff locations, quirks, plans.</p>
+    </div>
+    <div class="add-bar"><button class="btn" type="button" data-add="notes">+ Add note</button></div>
+    <div id="notesList"></div>
+  </section>
+
+  <!-- ============ DOCUMENTS ============ -->
+  <section class="panel" id="panel-documents" role="tabpanel">
+    <div class="panel-head">
+      <h2>Documents</h2>
+      <p>Vital papers for the house — inspection reports, policies, appraisals, warranties. Attach the actual file to an entry and tap View to open it. Attached files are stored on this device only.</p>
+    </div>
+    <div class="add-bar"><button class="btn" type="button" data-add="documents">+ Add document</button></div>
+    <div class="card">
+      <h3>Import document pack</h3>
+      <p class="hint" style="margin-top:0">Have a document pack file (<code>.json</code>) with documents and their files bundled together? Import it once — every document lands here with its file attached and ready to view.</p>
+      <div class="btn-row">
+        <label class="btn secondary" for="docPackInput" style="cursor:pointer">Import document pack…</label>
+        <input class="file-input" type="file" id="docPackInput" accept=".json,application/json">
+      </div>
+      <p class="hint" id="docPackStatus" aria-live="polite"></p>
+    </div>
+    <div id="documentsList"></div>
+    <input class="file-input" type="file" id="docFileInput" accept="application/pdf,image/*">
+  </section>
+
+  <!-- ============ BACKUP ============ -->
+  <section class="panel" id="panel-backup" role="tabpanel">
+    <div class="panel-head">
+      <h2>Backup &amp; Import</h2>
+      <p>Everything in this app is stored on this device only. Export a backup file to keep a copy or move it to another phone, and import one to load it back.</p>
+    </div>
+    <div class="card">
+      <h3>Export backup</h3>
+      <p class="hint" style="margin-top:0">Downloads a <code>.json</code> file with all of your house details.</p>
+      <p class="hint">Document entries are included as title, date, category, and notes only. Attached document files stay on this device and are <strong>not</strong> part of the backup file — if you import a backup on a new device, re-attach each file there.</p>
+      <div class="btn-row"><button class="btn" id="exportBtn" type="button">Download backup</button></div>
+    </div>
+    <div class="card">
+      <h3>Import backup</h3>
+      <p class="hint" style="margin-top:0">Pick a backup file made by this app. You'll choose whether it replaces what's here or merges in with it.</p>
+      <div class="btn-row">
+        <label class="btn secondary" for="importFile" style="cursor:pointer">Choose backup file…</label>
+        <input class="file-input" type="file" id="importFile" accept=".json,application/json">
+        <button class="btn secondary" id="backupPackBtn" type="button">Import document pack…</button>
+      </div>
+      <p class="hint" id="importStatus" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h3>Start over</h3>
+      <p class="hint" style="margin-top:0">Removes every detail saved in this app on this device. Export a backup first if you might want it back.</p>
+      <div class="btn-row"><button class="btn danger" id="clearAllBtn" type="button">Clear all data</button></div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<!-- Item editor modal -->
+<div class="overlay" id="editorOverlay" aria-hidden="true">
+  <div class="sheet sheet-wrap" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <button class="x-btn" id="editorClose" type="button" aria-label="Close">✕</button>
+    <h3 id="editorTitle">Add</h3>
+    <form id="editorForm"></form>
+    <div class="btn-row">
+      <button class="btn" id="editorSave" type="button">Save</button>
+      <button class="btn ghost" id="editorCancel" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="overlay" id="confirmOverlay" aria-hidden="true">
+  <div class="sheet sheet-wrap" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="btn-row">
+      <button class="btn danger" id="confirmYes" type="button" style="background:var(--danger);color:#fff;border-color:var(--danger)">Delete</button>
+      <button class="btn ghost" id="confirmNo" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import choice modal -->
+<div class="overlay" id="importOverlay" aria-hidden="true">
+  <div class="sheet sheet-wrap" role="alertdialog" aria-modal="true" aria-labelledby="importTitle">
+    <h3 id="importTitle">Import backup</h3>
+    <p class="confirm-text" id="importText"></p>
+    <div class="btn-row" style="flex-direction:column;align-items:stretch">
+      <button class="btn" id="importMerge" type="button">Merge — keep what's here, add the backup</button>
+      <button class="btn secondary" id="importReplace" type="button">Replace — backup takes over completely</button>
+      <button class="btn ghost" id="importCancel" type="button">Cancel import</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var STORAGE_KEY = "houseDetails.v1";
+
+/* ---------------- State ---------------- */
+function blankOverview(){ return {address:"",yearBuilt:"",sqFt:"",bedrooms:"",bathrooms:"",lotSize:"",propertyType:"",notes:""}; }
+function blankMortgage(){ return {servicer:"",originator:"",monthlyPayment:"",dueDay:"",accountEnding:"",balance:"",interestRate:"",paymentAccount:"",loanType:"",term:"",notes:""}; }
+function blankState(){
+  return {
+    overview: blankOverview(),
+    mortgage: blankMortgage(),
+    insurance: [],
+    utilitiesAndServices: [],
+    rooms: [],
+    appliancesAndSystems: [],
+    maintenanceLog: [],
+    notes: [],
+    documents: []
+  };
+}
+function str(v){ if(v===null||v===undefined) return ""; return String(v); }
+function uid(){ return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,9); }
+
+function normalizeSingleton(obj, blank){
+  var out = blank();
+  if(obj && typeof obj === "object" && !Array.isArray(obj)){
+    Object.keys(out).forEach(function(k){ if(obj[k]!==undefined && obj[k]!==null) out[k]=str(obj[k]); });
+    // keep any extra string fields the backup carries
+    Object.keys(obj).forEach(function(k){ if(!(k in out) && obj[k]!==undefined && obj[k]!==null && typeof obj[k]!=="object") out[k]=str(obj[k]); });
+  }
+  return out;
+}
+function normalizeList(arr, fields){
+  var out = [];
+  if(!Array.isArray(arr)) return out;
+  arr.forEach(function(raw){
+    if(!raw || typeof raw !== "object") return;
+    var item = { id: raw.id ? str(raw.id) : uid() };
+    fields.forEach(function(f){ item[f] = str(raw[f]); });
+    // preserve extra simple fields
+    Object.keys(raw).forEach(function(k){
+      if(k!=="id" && fields.indexOf(k)===-1 && raw[k]!==null && raw[k]!==undefined && typeof raw[k]!=="object") item[k]=str(raw[k]);
+    });
+    out.push(item);
+  });
+  return out;
+}
+
+/* Field definitions per collection */
+var COLLECTIONS = {
+  insurance: {
+    label: "Insurance policy", plural: "insurance policies",
+    listEl: "insuranceList",
+    fields: [
+      {key:"name", label:"Policy / coverage", type:"text", title:true, placeholder:"Homeowners, flood, warranty…"},
+      {key:"provider", label:"Provider", type:"text"},
+      {key:"policyNumber", label:"Policy number", type:"text"},
+      {key:"amount", label:"Premium", type:"text", placeholder:"$"},
+      {key:"frequency", label:"Billing frequency", type:"select", options:["","Yearly","Monthly","Quarterly","Semi-annual","One-time"]},
+      {key:"startDate", label:"Coverage starts", type:"date"},
+      {key:"endDate", label:"Coverage ends", type:"date"},
+      {key:"deductible", label:"Deductible", type:"text", placeholder:"$"},
+      {key:"notes", label:"Notes", type:"textarea"}
+    ],
+    emptyTitle: "No insurance policies yet",
+    emptyText: "Add your homeowners policy and anything else that covers the house."
+  },
+  utilitiesAndServices: {
+    label: "Utility or service", plural: "utilities & services",
+    listEl: "utilitiesList",
+    fields: [
+      {key:"name", label:"Name", type:"text", title:true, placeholder:"Electric, water, internet, security…"},
+      {key:"amount", label:"Amount", type:"text", placeholder:"$"},
+      {key:"frequency", label:"Frequency", type:"select", options:["","Monthly","Yearly","Quarterly","Semi-annual","Varies"]},
+      {key:"account", label:"Account number", type:"text"},
+      {key:"dueDay", label:"Due day", type:"text", placeholder:"e.g. 15th, 28th"},
+      {key:"autopay", label:"AutoPay", type:"select", options:["","No — pay manually","Yes — AutoPay"]},
+      {key:"notes", label:"Notes", type:"textarea"}
+    ],
+    emptyTitle: "No utilities or services yet",
+    emptyText: "Add electric, water, gas, internet, security — whatever the house runs on."
+  },
+  rooms: {
+    label: "Room", plural: "rooms",
+    listEl: "roomsList",
+    fields: [
+      {key:"room", label:"Room", type:"text", title:true, placeholder:"Living room, primary bath…"},
+      {key:"paintColor", label:"Paint color", type:"text"},
+      {key:"paintBrand", label:"Paint brand / line", type:"text"},
+      {key:"finish", label:"Finish / sheen", type:"select", options:["","Flat / matte","Eggshell","Satin","Semi-gloss","Gloss"]},
+      {key:"datePainted", label:"Date painted", type:"date"},
+      {key:"notes", label:"Notes", type:"textarea"}
+    ],
+    emptyTitle: "No rooms yet",
+    emptyText: "Add a room each time you paint, so the color and brand are never a guessing game."
+  },
+  appliancesAndSystems: {
+    label: "Appliance or system", plural: "appliances & systems",
+    listEl: "appliancesList",
+    fields: [
+      {key:"name", label:"Name", type:"text", title:true, placeholder:"HVAC, water heater, refrigerator…"},
+      {key:"brandModel", label:"Brand / model", type:"text"},
+      {key:"serialNumber", label:"Serial number", type:"text"},
+      {key:"installedDate", label:"Installed date", type:"date"},
+      {key:"warrantyUntil", label:"Warranty until", type:"date"},
+      {key:"notes", label:"Notes", type:"textarea"}
+    ],
+    emptyTitle: "No appliances or systems yet",
+    emptyText: "Add the big stuff — HVAC, water heater, roof, appliances — with install dates."
+  },
+  maintenanceLog: {
+    label: "Maintenance entry", plural: "maintenance entries",
+    listEl: "maintenanceList",
+    fields: [
+      {key:"item", label:"What was done", type:"text", title:true},
+      {key:"date", label:"Date", type:"date"},
+      {key:"cost", label:"Cost", type:"text", placeholder:"$"},
+      {key:"provider", label:"Who did it", type:"text", placeholder:"Company or DIY"},
+      {key:"notes", label:"Notes", type:"textarea"}
+    ],
+    emptyTitle: "Nothing logged yet",
+    emptyText: "Log repairs and upkeep here so you have the full history of the house."
+  },
+  notes: {
+    label: "Note", plural: "notes",
+    listEl: "notesList",
+    fields: [
+      {key:"title", label:"Title", type:"text", title:true},
+      {key:"text", label:"Note", type:"textarea"},
+      {key:"date", label:"Date", type:"date"}
+    ],
+    emptyTitle: "No notes yet",
+    emptyText: "Shutoff locations, codes, quirks, plans — anything about the house worth remembering."
+  },
+  documents: {
+    label: "Document", plural: "documents",
+    listEl: "documentsList",
+    fields: [
+      {key:"title", label:"Title", type:"text", title:true, placeholder:"Home inspection report, deed, policy…"},
+      {key:"date", label:"Date", type:"date"},
+      {key:"category", label:"Category", type:"text", placeholder:"Insurance, inspection, appraisal, tax…"},
+      {key:"notes", label:"Notes", type:"textarea"}
+    ],
+    emptyTitle: "No documents yet",
+    emptyText: "Add a document entry, then attach its PDF or photo so it's always one tap away."
+  }
+};
+function fieldKeys(coll){ return COLLECTIONS[coll].fields.map(function(f){return f.key;}); }
+
+function normalizeState(raw){
+  var s = blankState();
+  if(!raw || typeof raw !== "object") return s;
+  s.overview = normalizeSingleton(raw.overview, blankOverview);
+  s.mortgage = normalizeSingleton(raw.mortgage, blankMortgage);
+  Object.keys(COLLECTIONS).forEach(function(coll){
+    s[coll] = normalizeList(raw[coll], fieldKeys(coll));
+  });
+  // Notes may arrive as a plain string in some backups
+  if(typeof raw.notes === "string" && raw.notes.trim()){
+    s.notes = [{id:uid(), title:"Notes", text:raw.notes, date:""}];
+  }
+  return s;
+}
+
+var state = blankState();
+try{
+  var saved = localStorage.getItem(STORAGE_KEY);
+  if(saved){ state = normalizeState(JSON.parse(saved)); }
+}catch(e){ state = blankState(); }
+
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ toast("Couldn't save on this device.", true); }
+}
+
+/* ---------------- Helpers ---------------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return str(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+var toastTimer = null;
+function toast(msg, isError){
+  var t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (isError ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = "toast"; }, 2600);
+}
+function fmtDate(v){
+  if(!v) return "";
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
+  if(!m) return v;
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return months[parseInt(m[2],10)-1] + " " + parseInt(m[3],10) + ", " + m[1];
+}
+function displayVal(field, val){
+  if(field.type === "date") return fmtDate(val);
+  return val;
+}
+
+/* ---------------- Tabs ---------------- */
+var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+function showTab(name){
+  tabBtns.forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-tab")===name ? "true" : "false"); });
+  document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
+  var panel = $("panel-" + name);
+  if(panel) panel.classList.add("active");
+  window.scrollTo(0,0);
+}
+tabBtns.forEach(function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); }); });
+
+/* ---------------- Overview / Mortgage views ---------------- */
+var OVERVIEW_ROWS = [
+  ["address","Address"],["yearBuilt","Year built"],["sqFt","Square feet"],["bedrooms","Bedrooms"],
+  ["bathrooms","Bathrooms"],["lotSize","Lot size"],["propertyType","Property type"],["notes","Notes"]
+];
+var MORTGAGE_ROWS = [
+  ["servicer","Servicer"],["originator","Originator"],["monthlyPayment","Monthly payment"],["dueDay","Due day"],
+  ["accountEnding","Account ending"],["balance","Balance"],["interestRate","Interest rate"],
+  ["paymentAccount","Payment account"],["loanType","Loan type"],["term","Term"],["notes","Notes"]
+];
+function renderView(elId, obj, rows){
+  var el = $(elId);
+  var html = "";
+  rows.forEach(function(r){
+    var v = str(obj[r[0]]);
+    html += '<div class="row"><span class="k">' + esc(r[1]) + '</span>' +
+      (v ? '<span class="v">' + esc(v) + '</span>' : '<span class="v blank">Not set</span>') + '</div>';
+  });
+  el.innerHTML = html;
+}
+function fillForm(prefix, obj, rows){
+  rows.forEach(function(r){
+    var input = $(prefix + "-" + r[0]);
+    if(input) input.value = str(obj[r[0]]);
+  });
+}
+function readForm(prefix, rows){
+  var out = {};
+  rows.forEach(function(r){
+    var input = $(prefix + "-" + r[0]);
+    out[r[0]] = input ? input.value.trim() : "";
+  });
+  return out;
+}
+function wireSingleton(opts){
+  var editing = false;
+  function setEditing(on){
+    editing = on;
+    $(opts.formId).hidden = !on;
+    $(opts.viewId).hidden = on;
+    $(opts.editBtnId).hidden = on;
+    $(opts.saveBtnId).hidden = !on;
+    $(opts.cancelBtnId).hidden = !on;
+    $(opts.clearBtnId).hidden = on;
+  }
+  $(opts.editBtnId).addEventListener("click", function(){ fillForm(opts.prefix, state[opts.key], opts.rows); setEditing(true); });
+  $(opts.cancelBtnId).addEventListener("click", function(){ setEditing(false); });
+  $(opts.saveBtnId).addEventListener("click", function(){
+    state[opts.key] = readForm(opts.prefix, opts.rows);
+    save(); renderAll(); setEditing(false);
+    toast(opts.key === "overview" ? "House details saved." : "Mortgage details saved.");
+  });
+  $(opts.clearBtnId).addEventListener("click", function(){
+    openConfirm("Clear " + opts.name + "?", "This removes everything saved in the " + opts.name + " section on this device.", "Clear", function(){
+      state[opts.key] = opts.blank();
+      save(); renderAll();
+      toast(opts.name.charAt(0).toUpperCase() + opts.name.slice(1) + " cleared.");
+    });
+  });
+}
+wireSingleton({key:"overview", name:"overview", viewId:"overviewView", formId:"overviewForm", prefix:"ov", rows:OVERVIEW_ROWS, editBtnId:"ovEditBtn", saveBtnId:"ovSaveBtn", cancelBtnId:"ovCancelBtn", clearBtnId:"ovClearBtn", blank:blankOverview});
+wireSingleton({key:"mortgage", name:"mortgage", viewId:"mortgageView", formId:"mortgageForm", prefix:"mg", rows:MORTGAGE_ROWS, editBtnId:"mgEditBtn", saveBtnId:"mgSaveBtn", cancelBtnId:"mgCancelBtn", clearBtnId:"mgClearBtn", blank:blankMortgage});
+
+/* ---------------- Lists ---------------- */
+var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+var ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+var ICON_FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>';
+var ICON_CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+var ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+function fmtSize(bytes){
+  if(!bytes && bytes !== 0) return "";
+  if(bytes < 1024) return bytes + " B";
+  if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KB";
+  return (bytes/(1024*1024)).toFixed(1) + " MB";
+}
+
+function sortedItems(coll){
+  var items = state[coll].slice();
+  if(coll === "maintenanceLog" || coll === "documents"){
+    items.sort(function(a,b){ return str(b.date).localeCompare(str(a.date)); });
+  }
+  return items;
+}
+function renderList(coll){
+  var cfg = COLLECTIONS[coll];
+  var el = $(cfg.listEl);
+  var items = sortedItems(coll);
+  if(!items.length){
+    el.innerHTML = '<div class="empty"><strong>' + esc(cfg.emptyTitle) + '</strong><p>' + esc(cfg.emptyText) + '</p></div>';
+    return;
+  }
+  var titleField = cfg.fields.filter(function(f){return f.title;})[0];
+  var noteField = null;
+  cfg.fields.forEach(function(f){ if(f.key==="notes" || (coll==="notes" && f.key==="text")) noteField = f; });
+  var html = "";
+  items.forEach(function(item){
+    var title = titleField ? str(item[titleField.key]) : "";
+    if(!title) title = cfg.label;
+    html += '<article class="item" data-id="' + esc(item.id) + '">';
+    html += '<div class="item-top"><div><div class="item-title">' + esc(title) + '</div>';
+    // subtitle: second field if it has a value and isn't the notes field
+    cfg.fields.forEach(function(f){
+      if(f.title || f === noteField) return;
+    });
+    html += '</div><div class="item-actions">' +
+      '<button class="icon-btn" type="button" data-action="edit" data-coll="' + coll + '" data-id="' + esc(item.id) + '" aria-label="Edit ' + esc(title) + '">' + ICON_EDIT + '</button>' +
+      '<button class="icon-btn del" type="button" data-action="delete" data-coll="' + coll + '" data-id="' + esc(item.id) + '" aria-label="Delete ' + esc(title) + '">' + ICON_DEL + '</button>' +
+      '</div></div>';
+    var details = "";
+    cfg.fields.forEach(function(f){
+      if(f.title || f === noteField) return;
+      var v = str(item[f.key]);
+      if(!v) return;
+      details += '<div class="detail"><div class="k">' + esc(f.label) + '</div><div class="v">' + esc(displayVal(f, v)) + '</div></div>';
+    });
+    if(details) html += '<div class="detail-grid">' + details + '</div>';
+    if(noteField && str(item[noteField.key])){
+      html += '<div class="item-notes">' + esc(item[noteField.key]) + '</div>';
+    }
+    if(coll === "documents"){
+      var fm = docFiles[item.id];
+      html += '<div class="doc-file">';
+      if(fm){
+        html += '<span class="doc-file-name">' + ICON_FILE + '<span>' + esc(fm.name || "Attached file") + (fm.size ? " · " + esc(fmtSize(fm.size)) : "") + '</span></span>' +
+          '<button class="btn small" type="button" data-file-action="view" data-id="' + esc(item.id) + '">' + ICON_EYE + 'View</button>' +
+          '<button class="btn small secondary" type="button" data-file-action="attach" data-id="' + esc(item.id) + '">' + ICON_CLIP + 'Replace file</button>' +
+          '<button class="btn small danger" type="button" data-file-action="remove" data-id="' + esc(item.id) + '">Remove file</button>';
+      } else {
+        html += '<button class="btn small secondary" type="button" data-file-action="attach" data-id="' + esc(item.id) + '">' + ICON_CLIP + 'Attach file</button>';
+      }
+      html += '</div>';
+    }
+    html += '</article>';
+  });
+  el.innerHTML = html;
+}
+
+function renderSummary(){
+  var counts = [
+    [state.insurance.length, "Policies"],
+    [state.utilitiesAndServices.length, "Utilities"],
+    [state.rooms.length, "Rooms"],
+    [state.appliancesAndSystems.length, "Appliances"],
+    [state.maintenanceLog.length, "Log entries"],
+    [state.notes.length, "Notes"]
+  ];
+  $("summaryGrid").innerHTML = counts.map(function(c){
+    return '<div class="stat"><div class="n">' + c[0] + '</div><div class="t">' + c[1] + '</div></div>';
+  }).join("");
+}
+function renderAll(){
+  renderView("overviewView", state.overview, OVERVIEW_ROWS);
+  renderView("mortgageView", state.mortgage, MORTGAGE_ROWS);
+  Object.keys(COLLECTIONS).forEach(renderList);
+  renderSummary();
+}
+
+/* ---------------- Editor modal ---------------- */
+var editor = { coll:null, id:null };
+function openEditor(coll, id){
+  var cfg = COLLECTIONS[coll];
+  editor.coll = coll; editor.id = id || null;
+  var item = null;
+  if(id){ state[coll].forEach(function(it){ if(it.id===id) item = it; }); }
+  $("editorTitle").textContent = (id ? "Edit " : "Add ") + cfg.label.toLowerCase();
+  var form = $("editorForm");
+  var html = "";
+  cfg.fields.forEach(function(f){
+    var v = item ? str(item[f.key]) : "";
+    var fid = "ef-" + f.key;
+    html += '<div class="field"><label for="' + fid + '">' + esc(f.label) + '</label>';
+    if(f.type === "textarea"){
+      html += '<textarea id="' + fid + '" data-key="' + f.key + '" rows="3">' + esc(v) + '</textarea>';
+    } else if(f.type === "select"){
+      html += '<select id="' + fid + '" data-key="' + f.key + '">';
+      f.options.forEach(function(o){
+        html += '<option value="' + esc(o) + '"' + (o===v ? " selected" : "") + '>' + (o==="" ? "—" : esc(o)) + '</option>';
+      });
+      html += '</select>';
+    } else {
+      html += '<input type="' + f.type + '" id="' + fid + '" data-key="' + f.key + '" value="' + esc(v) + '"' +
+        (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
+        (f.type==="text" ? ' inputmode="text"' : '') + '>';
+    }
+    html += '</div>';
+  });
+  form.innerHTML = html;
+  $("editorOverlay").classList.add("open");
+  $("editorOverlay").setAttribute("aria-hidden","false");
+  var first = form.querySelector("input,textarea,select");
+  if(first) setTimeout(function(){ first.focus(); }, 60);
+}
+function closeEditor(){
+  $("editorOverlay").classList.remove("open");
+  $("editorOverlay").setAttribute("aria-hidden","true");
+  editor.coll = null; editor.id = null;
+}
+$("editorSave").addEventListener("click", function(){
+  if(!editor.coll) return;
+  var coll = editor.coll, cfg = COLLECTIONS[coll];
+  var values = {};
+  cfg.fields.forEach(function(f){
+    var input = $("ef-" + f.key);
+    values[f.key] = input ? input.value.trim() : "";
+  });
+  var titleField = cfg.fields.filter(function(f){return f.title;})[0];
+  if(titleField && !values[titleField.key]){
+    toast("Give it a " + titleField.label.toLowerCase() + " first.", true);
+    var ti = $("ef-" + titleField.key); if(ti) ti.focus();
+    return;
+  }
+  if(editor.id){
+    state[coll].forEach(function(it){ if(it.id===editor.id){ cfg.fields.forEach(function(f){ it[f.key]=values[f.key]; }); } });
+    toast(cfg.label + " updated.");
+  } else {
+    var item = { id: uid() };
+    cfg.fields.forEach(function(f){ item[f.key]=values[f.key]; });
+    state[coll].push(item);
+    toast(cfg.label + " added.");
+  }
+  save(); renderAll(); closeEditor();
+});
+$("editorCancel").addEventListener("click", closeEditor);
+$("editorClose").addEventListener("click", closeEditor);
+$("editorOverlay").addEventListener("click", function(e){ if(e.target === this) closeEditor(); });
+
+document.querySelectorAll("[data-add]").forEach(function(btn){
+  btn.addEventListener("click", function(){ openEditor(btn.getAttribute("data-add"), null); });
+});
+document.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-action]") : null;
+  if(!btn) return;
+  var coll = btn.getAttribute("data-coll"), id = btn.getAttribute("data-id");
+  if(btn.getAttribute("data-action") === "edit"){ openEditor(coll, id); }
+  if(btn.getAttribute("data-action") === "delete"){
+    var cfg = COLLECTIONS[coll];
+    var item = null;
+    state[coll].forEach(function(it){ if(it.id===id) item = it; });
+    var tf = cfg.fields.filter(function(f){return f.title;})[0];
+    var name = item && tf ? str(item[tf.key]) : cfg.label;
+    openConfirm("Delete this " + cfg.label.toLowerCase() + "?", (name ? "“" + name + "”" : "This entry") + " will be removed from this device.", "Delete", function(){
+      state[coll] = state[coll].filter(function(it){ return it.id !== id; });
+      if(coll === "documents"){
+        delete docFiles[id];
+        deleteFileRecord(id).catch(function(){});
+      }
+      save(); renderAll();
+      toast("Deleted.");
+    });
+  }
+});
+
+/* ---------------- Confirm modal ---------------- */
+var confirmCb = null;
+function openConfirm(title, text, yesLabel, cb){
+  $("confirmTitle").textContent = title;
+  $("confirmText").textContent = text;
+  $("confirmYes").textContent = yesLabel;
+  confirmCb = cb;
+  $("confirmOverlay").classList.add("open");
+  $("confirmOverlay").setAttribute("aria-hidden","false");
+}
+function closeConfirm(){
+  $("confirmOverlay").classList.remove("open");
+  $("confirmOverlay").setAttribute("aria-hidden","true");
+  confirmCb = null;
+}
+$("confirmYes").addEventListener("click", function(){ var cb = confirmCb; closeConfirm(); if(cb) cb(); });
+$("confirmNo").addEventListener("click", closeConfirm);
+$("confirmOverlay").addEventListener("click", function(e){ if(e.target === this) closeConfirm(); });
+
+/* ---------------- Document files (IndexedDB) ----------------
+   File bytes live only in IndexedDB, keyed by the document entry id.
+   They never enter the localStorage state or the backup JSON. */
+var docFiles = {}; /* id -> {name, type, size} */
+var FILES_DB = "houseDetailsFiles";
+var dbPromise = null;
+function openFilesDB(){
+  if(dbPromise) return dbPromise;
+  dbPromise = new Promise(function(resolve, reject){
+    if(!("indexedDB" in window)){ reject(new Error("IndexedDB unavailable")); return; }
+    var req = indexedDB.open(FILES_DB, 1);
+    req.onupgradeneeded = function(){ req.result.createObjectStore("files", {keyPath:"id"}); };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+    req.onblocked = function(){ reject(new Error("IndexedDB blocked")); };
+  });
+  return dbPromise;
+}
+function putBlobRecord(id, blob, name, type, size){
+  return openFilesDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction("files", "readwrite");
+      tx.objectStore("files").put({id:id, blob:blob, name:name || "file", type:type || "", size:size || 0});
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+    });
+  });
+}
+function putFileRecord(id, file){
+  return putBlobRecord(id, file, file.name || "file", file.type || "", file.size || 0);
+}
+function getFileRecord(id){
+  return openFilesDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var req = db.transaction("files", "readonly").objectStore("files").get(id);
+      req.onsuccess = function(){ resolve(req.result || null); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  });
+}
+function deleteFileRecord(id){
+  return openFilesDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction("files", "readwrite");
+      tx.objectStore("files").delete(id);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+    });
+  });
+}
+function loadFileMeta(){
+  return openFilesDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var req = db.transaction("files", "readonly").objectStore("files").getAll();
+      req.onsuccess = function(){
+        docFiles = {};
+        (req.result || []).forEach(function(r){ docFiles[r.id] = {name:r.name, type:r.type, size:r.size}; });
+        resolve();
+      };
+      req.onerror = function(){ reject(req.error); };
+    });
+  }).catch(function(){ docFiles = {}; });
+}
+function pruneFileRecords(keepIds){
+  return openFilesDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var req = db.transaction("files", "readonly").objectStore("files").getAllKeys();
+      req.onsuccess = function(){
+        var stale = (req.result || []).filter(function(k){ return !keepIds[k]; });
+        if(!stale.length){ resolve(); return; }
+        var tx = db.transaction("files", "readwrite");
+        var store = tx.objectStore("files");
+        stale.forEach(function(k){ store.delete(k); delete docFiles[k]; });
+        tx.oncomplete = function(){ resolve(); };
+        tx.onerror = function(){ reject(tx.error); };
+      };
+      req.onerror = function(){ reject(req.error); };
+    });
+  }).catch(function(){});
+}
+function clearFileRecords(){
+  docFiles = {};
+  return openFilesDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction("files", "readwrite");
+      tx.objectStore("files").clear();
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+    });
+  }).catch(function(){});
+}
+
+var pendingAttachId = null;
+$("docFileInput").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  var id = pendingAttachId;
+  this.value = "";
+  pendingAttachId = null;
+  if(!file || !id) return;
+  putFileRecord(id, file).then(function(){
+    docFiles[id] = {name:file.name, type:file.type, size:file.size};
+    renderList("documents");
+    toast("File attached.");
+  }).catch(function(){
+    toast("Couldn't save that file on this device.", true);
+  });
+});
+document.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-file-action]") : null;
+  if(!btn) return;
+  var id = btn.getAttribute("data-id");
+  var action = btn.getAttribute("data-file-action");
+  if(action === "attach"){
+    pendingAttachId = id;
+    $("docFileInput").click();
+  }
+  if(action === "view"){
+    getFileRecord(id).then(function(rec){
+      if(!rec || !rec.blob){ toast("That file isn't on this device anymore.", true); return; }
+      var url = URL.createObjectURL(rec.blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    }).catch(function(){ toast("Couldn't open that file.", true); });
+  }
+  if(action === "remove"){
+    openConfirm("Remove attached file?", "The document entry stays — only the attached file is removed from this device.", "Remove file", function(){
+      deleteFileRecord(id).then(function(){
+        delete docFiles[id];
+        renderList("documents");
+        toast("File removed.");
+      }).catch(function(){ toast("Couldn't remove that file.", true); });
+    });
+  }
+});
+
+/* ---------------- Document pack import ----------------
+   One .json pack: {app:"house-details-docs", version:1, documents:[
+     {id, title, date, category, notes, fileName, mimeType, dataBase64}
+   ]}. Entries upsert into state; files decode into the same IndexedDB
+   store, keyed by entry id, so each document is viewable right away. */
+function base64ToBlob(b64, mime){
+  var bin = atob(String(b64).replace(/\s+/g, ""));
+  var bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type: mime || "application/octet-stream"});
+}
+$("docPackInput").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  this.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var parsed;
+    try{ parsed = JSON.parse(reader.result); }
+    catch(e){
+      $("docPackStatus").textContent = "That file isn't a valid document pack — it couldn't be read as JSON.";
+      toast("Import failed: not a valid document pack.", true);
+      return;
+    }
+    if(!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.documents)){
+      $("docPackStatus").textContent = "That file doesn't look like a document pack (no documents list in it).";
+      toast("Import failed: unrecognized pack file.", true);
+      return;
+    }
+    if(parsed.app && parsed.app !== "house-details-docs"){
+      $("docPackStatus").textContent = "That pack belongs to a different app (" + str(parsed.app) + "), so it wasn't imported.";
+      toast("Import failed: wrong app.", true);
+      return;
+    }
+    var jobs = [];
+    var entryCount = 0, fileCount = 0, failedFiles = 0;
+    parsed.documents.forEach(function(raw){
+      if(!raw || typeof raw !== "object") return;
+      var entry = {
+        id: raw.id ? str(raw.id) : uid(),
+        title: str(raw.title),
+        date: str(raw.date),
+        category: str(raw.category),
+        notes: str(raw.notes)
+      };
+      if(!entry.title) entry.title = str(raw.fileName) || "Document";
+      var existing = null;
+      state.documents.forEach(function(d){ if(d.id === entry.id) existing = d; });
+      if(existing){
+        existing.title = entry.title; existing.date = entry.date;
+        existing.category = entry.category; existing.notes = entry.notes;
+      } else {
+        state.documents.push(entry);
+      }
+      entryCount++;
+      if(raw.dataBase64){
+        try{
+          var mime = str(raw.mimeType) || "application/octet-stream";
+          var blob = base64ToBlob(raw.dataBase64, mime);
+          var fname = str(raw.fileName) || (entry.title + (mime === "application/pdf" ? ".pdf" : ""));
+          (function(id, b, n, t, s){
+            jobs.push(putBlobRecord(id, b, n, t, s).then(function(){
+              docFiles[id] = {name:n, type:t, size:s};
+              fileCount++;
+            }).catch(function(){ failedFiles++; }));
+          })(entry.id, blob, fname, mime, blob.size);
+        }catch(e){ failedFiles++; }
+      }
+    });
+    if(!entryCount){
+      $("docPackStatus").textContent = "That pack had no documents in it — nothing was imported.";
+      toast("Nothing to import in that pack.", true);
+      return;
+    }
+    Promise.all(jobs).then(function(){
+      save(); renderAll();
+      var msg = "Imported " + entryCount + " document" + (entryCount === 1 ? "" : "s") +
+        (fileCount ? " with " + fileCount + " file" + (fileCount === 1 ? "" : "s") + " attached" : "") +
+        (failedFiles ? " — " + failedFiles + " file" + (failedFiles === 1 ? "" : "s") + " couldn't be saved" : "") + ".";
+      $("docPackStatus").textContent = msg;
+      toast(msg, failedFiles > 0);
+    });
+  };
+  reader.onerror = function(){ toast("Couldn't read that file.", true); };
+  reader.readAsText(file);
+});
+$("backupPackBtn").addEventListener("click", function(){
+  showTab("documents");
+  $("docPackInput").click();
+});
+
+/* ---------------- Backup: export ---------------- */
+function exportData(){
+  return {
+    app: "house-details",
+    version: 1,
+    overview: state.overview,
+    mortgage: state.mortgage,
+    insurance: state.insurance,
+    utilitiesAndServices: state.utilitiesAndServices,
+    rooms: state.rooms,
+    appliancesAndSystems: state.appliancesAndSystems,
+    maintenanceLog: state.maintenanceLog,
+    notes: state.notes,
+    documents: state.documents.map(function(d){
+      return {id:d.id, title:d.title, date:d.date, category:d.category, notes:d.notes};
+    })
+  };
+}
+$("exportBtn").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(exportData(), null, 2)], {type:"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  var d = new Date();
+  var stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  a.href = url;
+  a.download = "house-details-backup-" + stamp + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  toast("Backup downloaded.");
+});
+
+/* Overview shortcuts into the Backup tab */
+$("ovImportBtn").addEventListener("click", function(){
+  showTab("backup");
+  $("importFile").click();
+});
+$("ovExportBtn").addEventListener("click", function(){
+  showTab("backup");
+  $("exportBtn").click();
+});
+
+/* ---------------- Backup: import ---------------- */
+var pendingImport = null;
+$("importFile").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  this.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var parsed;
+    try{ parsed = JSON.parse(reader.result); }
+    catch(e){ $("importStatus").textContent = "That file isn't a valid backup — it couldn't be read as JSON."; toast("Import failed: not a valid backup file.", true); return; }
+    if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)){
+      $("importStatus").textContent = "That file doesn't look like a House Details backup.";
+      toast("Import failed: unrecognized file.", true);
+      return;
+    }
+    if(parsed.app && parsed.app !== "house-details"){
+      $("importStatus").textContent = "That backup belongs to a different app (" + str(parsed.app) + "), so it wasn't imported.";
+      toast("Import failed: wrong app.", true);
+      return;
+    }
+    pendingImport = normalizeState(parsed);
+    var counts = [];
+    if(pendingImport.insurance.length) counts.push(pendingImport.insurance.length + " insurance");
+    if(pendingImport.utilitiesAndServices.length) counts.push(pendingImport.utilitiesAndServices.length + " utilities/services");
+    if(pendingImport.rooms.length) counts.push(pendingImport.rooms.length + " rooms");
+    if(pendingImport.appliancesAndSystems.length) counts.push(pendingImport.appliancesAndSystems.length + " appliances/systems");
+    if(pendingImport.maintenanceLog.length) counts.push(pendingImport.maintenanceLog.length + " maintenance entries");
+    if(pendingImport.notes.length) counts.push(pendingImport.notes.length + " notes");
+    if(pendingImport.documents.length) counts.push(pendingImport.documents.length + " documents (entries only — files stay on the device they were attached on)");
+    $("importText").textContent = "This backup has " + (counts.length ? counts.join(", ") : "no list entries") +
+      ", plus overview and mortgage details. Merge adds it to what's already here (backup values fill in blanks and win where both have the same field). Replace wipes what's here and loads only the backup.";
+    $("importOverlay").classList.add("open");
+    $("importOverlay").setAttribute("aria-hidden","false");
+  };
+  reader.onerror = function(){ toast("Couldn't read that file.", true); };
+  reader.readAsText(file);
+});
+function closeImport(){
+  $("importOverlay").classList.remove("open");
+  $("importOverlay").setAttribute("aria-hidden","true");
+  pendingImport = null;
+}
+function mergeSingleton(target, incoming){
+  var out = {};
+  Object.keys(target).forEach(function(k){ out[k] = str(target[k]); });
+  Object.keys(incoming).forEach(function(k){ if(str(incoming[k]) !== "") out[k] = str(incoming[k]); });
+  return out;
+}
+$("importMerge").addEventListener("click", function(){
+  if(!pendingImport) return;
+  state.overview = mergeSingleton(state.overview, pendingImport.overview);
+  state.mortgage = mergeSingleton(state.mortgage, pendingImport.mortgage);
+  Object.keys(COLLECTIONS).forEach(function(coll){
+    var seen = {};
+    state[coll].forEach(function(it){ seen[it.id] = true; });
+    pendingImport[coll].forEach(function(it){
+      var copy = JSON.parse(JSON.stringify(it));
+      if(seen[copy.id]) copy.id = uid();
+      state[coll].push(copy);
+    });
+  });
+  save(); renderAll(); closeImport();
+  $("importStatus").textContent = "Backup merged in.";
+  toast("Backup merged in.");
+});
+$("importReplace").addEventListener("click", function(){
+  if(!pendingImport) return;
+  state = pendingImport;
+  save(); renderAll(); closeImport();
+  var keep = {};
+  state.documents.forEach(function(d){ keep[d.id] = true; });
+  pruneFileRecords(keep).then(function(){ renderList("documents"); });
+  $("importStatus").textContent = "Backup loaded — it replaced what was here.";
+  toast("Backup loaded.");
+});
+$("importCancel").addEventListener("click", function(){ closeImport(); $("importStatus").textContent = "Import cancelled — nothing changed."; });
+$("importOverlay").addEventListener("click", function(e){ if(e.target === this) closeImport(); });
+
+/* ---------------- Clear all ---------------- */
+$("clearAllBtn").addEventListener("click", function(){
+  openConfirm("Clear all data?", "This removes every house detail saved in this app on this device. This can't be undone — export a backup first if you might want it back.", "Clear all", function(){
+    state = blankState();
+    save(); renderAll();
+    clearFileRecords();
+    toast("All data cleared.");
+  });
+});
+
+/* Escape closes modals */
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){ closeEditor(); closeConfirm(); closeImport(); }
+});
+
+renderAll();
+loadFileMeta().then(function(){ renderList("documents"); });
+})();
+</script>
+</body>
+</html>
