@@ -1,0 +1,20 @@
+{
+  "name": "House Details",
+  "short_name": "House Details",
+  "description": "House details, mortgage and insurance, utilities, rooms and paint, appliances, maintenance, notes and backup — stored on-device.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef3fa",
+  "theme_color": "#1d63d8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
